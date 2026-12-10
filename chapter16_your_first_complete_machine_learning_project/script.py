@@ -1,7 +1,5 @@
-"""Chapter 16: Your First Complete Machine Learning Project -- code from the book, run top to bottom."""
+"""Chapter 16: Your First Complete Machine Learning Project -- the code from the book, run top to bottom."""
 
-
-# Defining the Problem
 
 # Exploring and Preparing the Data
 
@@ -38,7 +36,7 @@ print(parcels.head(3).T)
 
 print(parcels.isna().sum())
 
-print(parcels["late"].mean().round(3))
+print(parcels["late"].mean().round(3))  # 0.284
 
 print(parcels[["distance", "weight", "load"]].describe().round(1))
 
@@ -52,7 +50,7 @@ from sklearn.model_selection import cross_val_score
 
 leaky = pd.get_dummies(parcels[["transit_days", "service"]])
 scores = cross_val_score(DecisionTreeClassifier(), leaky, parcels["late"], cv=5)
-print(scores.mean())
+print(scores.mean())  # 1.0
 
 from sklearn.model_selection import train_test_split
 
@@ -60,7 +58,7 @@ X = parcels.drop(columns=["parcel_id", "transit_days", "late"])
 y = parcels["late"]
 X_rest, X_test, y_rest, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y)
-print(len(X_rest), len(X_test))
+print(len(X_rest), len(X_test))  # 1600 400
 
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
@@ -74,6 +72,7 @@ categories = Pipeline([("fill", SimpleImputer(strategy="most_frequent")),
 prepare = ColumnTransformer([
     ("numbers", numbers, ["distance", "weight", "load"]),
     ("categories", categories, ["service", "region", "day", "weather"])])
+
 
 # Building and Comparing Models
 
@@ -100,6 +99,7 @@ for name, model in candidates.items():
                             scoring=["accuracy", "roc_auc"])
     print(f"{name:11} {scores['test_accuracy'].mean():.3f} "
           f"{scores['test_roc_auc'].mean():.3f}")
+
 
 # Tuning and Testing the Final Model
 
@@ -136,7 +136,7 @@ from sklearn.metrics import roc_auc_score
 
 final = search.best_estimator_
 test_chance = final.predict_proba(X_test)[:, 1]
-print(round(roc_auc_score(y_test, test_chance), 3))
+print(round(roc_auc_score(y_test, test_chance), 3))  # 0.823
 
 from sklearn.metrics import confusion_matrix
 
@@ -144,6 +144,7 @@ warned = test_chance >= 0.2
 print(confusion_matrix(y_test, warned))
 print(round(cost_per_parcel(y_test.values, warned), 2))
 print(round(cost_per_parcel(y_test.values, test_chance >= 0), 2))
+
 
 # Presenting Your Results
 
@@ -167,8 +168,30 @@ tomorrow = pd.DataFrame({
 risk = model.predict_proba(tomorrow)[:, 1]
 print(risk.round(2), risk >= 0.2)
 
-# What a Real Project Adds
 
 # Practice and Review
 
-# What Comes Next
+MISSED, WARN = 10, 4
+for threshold in [0.2, 0.3, 0.4, 0.5]:
+    print(threshold, round(cost_per_parcel(y_rest.values, chance >= threshold), 2))
+print("nobody", round(cost_per_parcel(y_rest.values, chance > 1), 2))
+print("everyone", round(cost_per_parcel(y_rest.values, chance >= 0), 2))
+
+X_busy = X_rest.assign(busy=(X_rest["load"] > 85).astype(int))
+prepare_busy = ColumnTransformer([
+    ("numbers", numbers, ["distance", "weight", "load", "busy"]),
+    ("categories", categories, ["service", "region", "day", "weather"])])
+for name in ["logistic", "forest"]:
+    before = Pipeline([("prepare", prepare), ("classify", candidates[name])])
+    after = Pipeline([("prepare", prepare_busy), ("classify", candidates[name])])
+    a = cross_val_score(before, X_rest, y_rest, cv=folds, scoring="roc_auc").mean()
+    b = cross_val_score(after, X_busy, y_rest, cv=folds, scoring="roc_auc").mean()
+    print(name, round(a, 3), round(b, 3))
+
+from scipy.stats import loguniform
+
+logistic = Pipeline([("prepare", prepare), ("classify", LogisticRegression())])
+search_c = RandomizedSearchCV(logistic, {"classify__C": loguniform(0.001, 100)},
+                              n_iter=20, cv=folds, scoring="roc_auc", random_state=0)
+search_c.fit(X_rest, y_rest)
+print(round(search_c.best_params_["classify__C"], 2), round(search_c.best_score_, 3))
