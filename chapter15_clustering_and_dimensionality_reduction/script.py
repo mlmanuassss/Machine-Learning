@@ -1,4 +1,4 @@
-"""Chapter 15: Clustering and Dimensionality Reduction -- code from the book, run top to bottom."""
+"""Chapter 15: Clustering and Dimensionality Reduction -- the code from the book, run top to bottom."""
 
 
 # Finding Groups Without Answers
@@ -19,7 +19,8 @@ for size, visit_mean, visit_spread, basket_mean, basket_spread in kinds:
 shop = pd.concat(parts).sample(frac=1, random_state=0).reset_index(drop=True)
 print(shop.head())
 
-# The K Means Algorithm
+
+# The K-Means Algorithm
 
 from sklearn.cluster import KMeans
 
@@ -53,11 +54,12 @@ for step in range(1, 51):
 print(step, np.bincount(nearest))
 
 inertia = ((points - centres[nearest]) ** 2).sum()
-print(round(inertia, 1), round(grouper["cluster"].inertia_, 1))
+print(round(inertia, 1), round(grouper["cluster"].inertia_, 1))  # 50.5 50.5
 
 for seed in range(10):
     single = KMeans(n_clusters=4, init="random", n_init=1, random_state=seed)
     print(seed, round(single.fit(points).inertia_, 1))
+
 
 # Choosing the Number of Clusters
 
@@ -71,6 +73,7 @@ for k in range(2, 9):
     labels = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(points)
     print(k, round(silhouette_score(points, labels), 3))
 
+
 # Too Many Columns
 
 from sklearn.datasets import load_wine
@@ -82,6 +85,7 @@ print(list(X.columns[:5]))
 
 print(X[["total_phenols", "flavanoids", "proanthocyanins"]].corr().round(2))
 
+
 # Principal Component Analysis
 
 from sklearn.decomposition import PCA
@@ -91,13 +95,13 @@ flat = squeeze.fit_transform(X)
 print(flat.shape)
 print(flat[:3].round(2))
 
-print(squeeze["pca"].explained_variance_ratio_.round(3))
+print(squeeze["pca"].explained_variance_ratio_.round(3))  # [0.362 0.192]
 
 full = PCA().fit(StandardScaler().fit_transform(X))
 print(full.explained_variance_ratio_.cumsum().round(2))
 
 keep90 = PCA(n_components=0.9).fit(StandardScaler().fit_transform(X))
-print(keep90.n_components_)
+print(keep90.n_components_)  # 8
 
 weights = pd.Series(squeeze["pca"].components_[0], index=X.columns)
 print(weights.sort_values().round(2))
@@ -110,6 +114,24 @@ for columns in [2, 5, 13]:
                       ("classify", LogisticRegression())])
     print(columns, cross_val_score(model, X, wine.target, cv=5).mean().round(3))
 
+
 # Practice and Review
 
-# What Comes Next
+shop3 = shop.assign(basket=shop["spend"] / shop["visits"])
+grouper3 = Pipeline([("scale", StandardScaler()),
+                     ("cluster", KMeans(n_clusters=4, n_init=10, random_state=0))])
+groups3 = grouper3.fit_predict(shop3)
+print((pd.crosstab(groups, groups3).max(axis=1)).sum())  # 393
+print(np.bincount(groups3))  # [ 60 150 110  80]
+
+scaled = StandardScaler().fit_transform(X)
+wine_groups = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(scaled)
+print(pd.crosstab(wine_groups, wine.target))
+
+from sklearn.model_selection import GridSearchCV
+
+model = Pipeline([("scale", StandardScaler()), ("pca", PCA()),
+                  ("classify", LogisticRegression())])
+search = GridSearchCV(model, {"pca__n_components": list(range(1, 14))}, cv=5)
+search.fit(X, wine.target)
+print(search.best_params_, round(search.best_score_, 3))
