@@ -1,4 +1,4 @@
-"""Chapter 1: Welcome to Machine Learning -- code from the book, run top to bottom."""
+"""Chapter 1: Welcome to Machine Learning -- the code from the book, run top to bottom."""
 
 
 # What Machine Learning Really Means
@@ -11,11 +11,12 @@ from sklearn.tree import DecisionTreeClassifier
 model = DecisionTreeClassifier()
 model.fit(bananas, ripe)
 
-print(model.predict([[8, 8], [2, 3]]))
+print(model.predict([[8, 8], [2, 3]]))  # [1 0]
 
 from sklearn.tree import export_text
 
 print(export_text(model, feature_names=["softness", "colour"]))
+
 
 # From Writing Rules to Learning Them
 
@@ -25,16 +26,18 @@ def is_spam(message):
             return True
     return False
 
-print(is_spam("You are a WINNER, claim your prize now"))
-print(is_spam("Are you free for lunch tomorrow?"))
-print(is_spam("Congratulations, you have been selected for a reward"))
+print(is_spam("You are a WINNER, claim your prize now"))  # True
+print(is_spam("Are you free for lunch tomorrow?"))  # True
+print(is_spam("Congratulations, you have been selected for a reward"))  # False
 
-# Machine Learning All Around You
-
-# A Map of the Algorithms Ahead
-
-# How to Choose an Algorithm
 
 # Practice and Review
 
-# What Comes Next
+bananas.append([9, 4])
+ripe.append(0)
+model = DecisionTreeClassifier()
+model.fit(bananas, ripe)
+print(export_text(model, feature_names=["softness", "colour"]))
+
+print(is_spam("Is the freezer still broken?"))  # True
+print(is_spam("You have won a cash reward, reply now"))  # False

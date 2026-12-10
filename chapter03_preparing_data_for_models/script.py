@@ -1,4 +1,4 @@
-"""Chapter 3: Preparing Data for Models -- code from the book, run top to bottom."""
+"""Chapter 3: Preparing Data for Models -- the code from the book, run top to bottom."""
 
 
 # What a Model Needs from Its Data
@@ -23,11 +23,15 @@ missing = rng.choice(n, size=24, replace=False)
 cars.loc[missing, "km"] = np.nan
 print(cars.head())
 
-from sklearn.linear_model import LinearRegression
+try:
+    from sklearn.linear_model import LinearRegression
 
-X = cars[["age", "km", "fuel", "gearbox"]]
-y = cars["price"]
-LinearRegression().fit(X, y)
+    X = cars[["age", "km", "fuel", "gearbox"]]
+    y = cars["price"]
+    LinearRegression().fit(X, y)
+except Exception as error:  # this cell fails on purpose
+    print(type(error).__name__ + ":", error)
+
 
 # Training, Validation and Test Sets
 
@@ -38,8 +42,8 @@ X_rest, X_test, y_rest, y_test = train_test_split(
 
 X_train, X_val, y_train, y_val = train_test_split(
     X_rest, y_rest, test_size=0.25, random_state=42)
+print(X_train.shape, X_val.shape, X_test.shape)  # (180, 4) (60, 4) (60, 4)
 
-print(X_train.shape, X_val.shape, X_test.shape)
 
 # Scaling Numbers So They Compare Fairly
 
@@ -52,6 +56,7 @@ print(scaler.scale_.round(1).tolist())
 
 print(scaler.transform(X_train[["age", "km"]].head(3)).round(2))
 
+
 # Turning Categories into Numbers
 
 from sklearn.preprocessing import OneHotEncoder
@@ -62,6 +67,7 @@ print(encoder.get_feature_names_out())
 
 print(encoder.transform(X_train[["fuel", "gearbox"]].head(3)))
 
+
 # Handling Missing Values Before Modelling
 
 print(X_train["km"].isna().sum(), X_val["km"].isna().sum(),
@@ -71,8 +77,20 @@ from sklearn.impute import SimpleImputer
 
 imputer = SimpleImputer(strategy="median")
 imputer.fit(X_train[["km"]])
-print(imputer.statistics_)
+print(imputer.statistics_)  # [89900.]
+
 
 # Practice and Review
 
-# What Comes Next
+print(round((2 - scaler.mean_[0]) / scaler.scale_[0], 2))  # -1.36
+
+X_rest7, X_test7, y_rest7, y_test7 = train_test_split(
+    X, y, test_size=0.2, random_state=7)
+X_train7, X_val7, y_train7, y_val7 = train_test_split(
+    X_rest7, y_rest7, test_size=0.25, random_state=7)
+print(X_train7["km"].isna().sum(), X_val7["km"].isna().sum(),
+      X_test7["km"].isna().sum())
+
+noted = SimpleImputer(strategy="median", add_indicator=True)
+noted.fit(X_train[["km"]])
+print(noted.transform(X_train[["km"]].head(3)).tolist())

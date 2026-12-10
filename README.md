@@ -27,7 +27,7 @@ Each chapter gets its own folder with a runnable Jupyter notebook and an equival
 
 ## What's in each folder
 
-- `notebook.ipynb` -- the chapter's code as a Jupyter notebook, with the same section headings and explanations as the book. Open the Colab badge above and it runs with nothing to install.
+- `notebook.ipynb` -- the chapter's code as a Jupyter notebook, with the same section headings, explanations, Key Points, exercises and worked solutions as the book. Open the Colab badge above and it runs with nothing to install. Lines such as `print(x)  # 5` show the value the cell prints.
 - `script.py` -- the same code as a plain Python script, with a comment for each section, in case you would rather run it from the command line.
 
 ## Running locally instead of Colab
@@ -47,4 +47,4 @@ A handful of later chapters build directly on an earlier chapter's data and fitt
 
 ## About the book
 
-*Machine Learning* teaches each algorithm the same way: a true story first, then the idea in plain words, then the code, one small explained cell at a time, and finally practice questions to check what stuck. It is the fourth book in the ML Manuals series, after *Python for Machine Learning*, *Data Analysis with Python*, and *Mathematics for Machine Learning*, and it is followed by *Deep Learning*.
+*Machine Learning* teaches each algorithm the same way: a true story first, then the idea in plain words, then the code, one small explained cell at a time, and finally practice questions to check what stuck. It is the fourth book in the ML Manuals series, after *Python for Machine Learning*, *Mathematics for Machine Learning* and *Data Analysis with Python*, and it is followed by *Advanced Machine Learning*.
