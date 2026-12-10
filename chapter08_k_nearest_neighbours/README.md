@@ -1,4 +1,4 @@
-# Chapter 8: K Nearest Neighbours
+# Chapter 8: K-Nearest Neighbours
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MLManuals/Machine-Learning/blob/main/chapter08_k_nearest_neighbours/notebook.ipynb)
 
