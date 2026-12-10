@@ -1,4 +1,4 @@
-"""Chapter 6: Regularisation and the Bias-Variance Tradeoff -- the code from the book, run top to bottom."""
+"""Chapter 6: Regularisation and the Bias-Variance Trade-off -- the code from the book, run top to bottom."""
 
 
 # Opening
