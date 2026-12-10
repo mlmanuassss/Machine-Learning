@@ -1,4 +1,4 @@
-# Chapter 6: Regularization and the Bias Variance Tradeoff
+# Chapter 6: Regularisation and the Bias-Variance Tradeoff
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MLManuals/Machine-Learning/blob/main/chapter06_regularization_and_the_bias_variance_tradeoff/notebook.ipynb)
 
